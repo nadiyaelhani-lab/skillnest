@@ -1,0 +1,22 @@
+Table categories {
+  id int [pk, increment]
+  name varchar(100) [not null, unique]
+  description text
+  created_at date [not null, default: `CURRENT_DATE`]
+}
+Table courses {
+  id int [pk, increment]
+  title varchar(150) [not null]
+  description varchar(255) [not null]
+  instructor varchar(100) [not null]
+  level "ENUM('debutant','intermediaire','avance')" [not null]
+  language "ENUM('fr','ar','en')" [not null, default: 'fr']
+  duration decimal(5,2) [not null]
+  price decimal(10,2) [not null, default: 0]
+  note decimal(2,1)
+  enrolled int [not null, default: 0]
+  status "ENUM('publie','brouillon')" [not null, default: 'brouillon']
+  publication_date date
+  category_id int [not null]
+}
+Ref: categories.id < courses.category_id [delete: restrict, update: cascade]
