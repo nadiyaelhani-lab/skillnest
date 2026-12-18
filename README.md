@@ -19,7 +19,7 @@ docker logs $db
 Attendre le démarrage définitif de MySQL puis copier les scripts et ouvrir le client.
 
 ```powershell
-foreach ($file in 'schema.sql','seeds.sql','crud.sql','queries.sql','statiscts.sql') {
+foreach ($file in 'schema.sql','seed.sql','crud.sql','queries.sql','statiscts.sql') {
     docker cp $file "${db}:/tmp/$file"
 }
 docker exec -it $db mysql --default-character-set=utf8mb4 -uroot -p
@@ -37,7 +37,7 @@ DESCRIBE categories;
 -- Vérifier le cours.
 DESCRIBE courses;
 -- Charger les données.
-SOURCE /tmp/seeds.sql
+SOURCE /tmp/seed.sql
 -- Modifier le catalogue une seule fois.
 SOURCE /tmp/crud.sql
 -- Consulter les résultats.
@@ -97,4 +97,3 @@ Dans courses, seuls la note et la date de publication peuvent être absentes. Le
 ## Résultats après modification
 
 Soft Skills est publié et reçoit une inscription. La remise de 20 % sur la catégorie Development ramène JavaScript à 240 DH. Le cours HTML est supprimé. Les tableaux en commentaire proviennent d’une session antérieure et peuvent différer des résultats obtenus sur une base neuve.
-
