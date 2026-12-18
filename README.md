@@ -19,7 +19,7 @@ docker logs $db
 Attendre le démarrage définitif de MySQL puis copier les scripts et ouvrir le client.
 
 ```powershell
-foreach ($file in 'schema.sql','seed.sql','crud.sql','queries.sql') {
+foreach ($file in 'schema.sql','seeds.sql','crud.sql','queries.sql','statiscts.sql') {
     docker cp $file "${db}:/tmp/$file"
 }
 docker exec -it $db mysql --default-character-set=utf8mb4 -uroot -p
@@ -37,11 +37,13 @@ DESCRIBE categories;
 -- Vérifier le cours.
 DESCRIBE courses;
 -- Charger les données.
-SOURCE /tmp/seed.sql
+SOURCE /tmp/seeds.sql
 -- Modifier le catalogue une seule fois.
 SOURCE /tmp/crud.sql
 -- Consulter les résultats.
 SOURCE /tmp/queries.sql
+-- Calculer les statistiques.
+SOURCE /tmp/statiscts.sql
 ```
 
 Pour vérifier les lignes avant chaque modification, exécuter les instructions de crud.sql une par une à la place de sa commande SOURCE. Répéter la promotion appliquerait une seconde remise. Les trois tests d’erreur commentés se lancent séparément.
@@ -94,7 +96,5 @@ Dans courses, seuls la note et la date de publication peuvent être absentes. Le
 
 ## Résultats après modification
 
-La publication de React porte le total à 22 cours publiés. Le nouveau brouillon Soft Skills remplace Microservices dans le décompte. JavaScript gagne une inscription et le prix du cours SEO passe de 200 à 160 DH.
-
-Les 6 029 inscriptions représentent **1 755 380 DH** aux tarifs actuels. Ce montant théorique ne tient pas compte des prix historiques.
+Soft Skills est publié et reçoit une inscription. La remise de 20 % sur la catégorie Development ramène JavaScript à 240 DH. Le cours HTML est supprimé. Les tableaux en commentaire proviennent d’une session antérieure et peuvent différer des résultats obtenus sur une base neuve.
 

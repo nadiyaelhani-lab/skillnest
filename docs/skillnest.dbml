@@ -2,7 +2,7 @@ Table categories {
   id int [pk, increment]
   name varchar(100) [not null, unique]
   description text
-  created_at date [not null, default: `CURRENT_DATE`]
+  created_at date [default: `CURRENT_DATE`]
 }
 Table courses {
   id int [pk, increment]
