@@ -129,9 +129,9 @@ Seules les colonnes note et publication_date acceptent NULL.
 
 ## Résultats après modification
 
-Soft Skills est publié et reçoit une inscription. La remise de 20 % sur la catégorie Development ramène JavaScript à 240 DH. Le cours HTML est supprimé. Les tableaux en commentaire proviennent d’une session antérieure et peuvent différer des résultats obtenus sur une base neuve.
+Soft Skills est publié et reçoit une inscription. La remise de 20 % sur la catégorie Development ramène JavaScript à 240 DH. Le cours HTML est supprimé.
 
-Sur une base neuve, il reste 25 cours, dont 21 publiés et 4 gratuits. Une inscription à 99 DH donne un chiffre d’affaires théorique de 99 DH. Aucune note n’est fournie dans les données initiales. Le classement des cinq premiers cours ne permet donc pas encore de distinguer les meilleurs.
+Sur une base neuve, il reste 25 cours, dont 21 publiés et 4 gratuits. Une inscription à 99 DH donne un chiffre d’affaires théorique de 99 DH. Les notes fictives permettent de tester le classement des cinq meilleurs cours. Les cours sans note restent visibles avec IS NULL.
 
 ## Captures du terminal
 

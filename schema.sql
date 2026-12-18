@@ -1,14 +1,19 @@
+-- Supprimer la base de démonstration si elle existe.
 DROP DATABASE IF EXISTS skillnest;
+-- Créer la base SkillNest.
 CREATE DATABASE skillnest;
+-- Sélectionner la base.
 USE skillnest;
 
+-- Créer les catégories du catalogue.
 CREATE TABLE categories (
     id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(100) NOT NULL UNIQUE,
-    description Text NULL,
+    description TEXT NULL,
     created_at DATE DEFAULT (CURRENT_DATE)
 );
 
+-- Créer les cours et leur lien avec les catégories.
 CREATE TABLE courses (
     id INT PRIMARY KEY AUTO_INCREMENT,
     title VARCHAR(150) NOT NULL,
@@ -18,7 +23,7 @@ CREATE TABLE courses (
     language ENUM ('fr', 'ar', 'en') NOT NULL DEFAULT 'fr',
     duration DECIMAL (5,2) NOT NULL CHECK (duration > 0),
     price DECIMAL (10,2) NOT NULL DEFAULT 0 CHECK (price >= 0),
-    note DECIMAL (2,1)  NULL CHECK (note >= 0 and note <= 5),
+    note DECIMAL (2,1)  NULL CHECK (note >= 0 AND note <= 5),
     enrolled INT NOT NULL DEFAULT 0 CHECK (ENROLLED >= 0),
     status ENUM ('publie','brouillon') NOT NULL DEFAULT 'brouillon',
     publication_date DATE NULL,
