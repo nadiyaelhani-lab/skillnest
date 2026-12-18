@@ -1,28 +1,33 @@
 # SkillNest
 
-Catalogue de cours en ligne • nadiya_lab
+J’ai créé une base de données pour gérer des cours en ligne gratuits et payants. Elle contient au départ 25 cours répartis dans 6 catégories.
 
-SkillNest regroupe des cours gratuits et payants. Le catalogue initial comprend six catégories, 25 cours, huit formateurs, trois langues et trois niveaux. Parmi les 25 cours, cinq sont gratuits et quatre sont en brouillon.
+J’ai utilisé MySQL 8.0 avec Docker et j’ai lancé les commandes dans PowerShell 7.
 
-## Technologies
+## Comment la base est organisée
 
-MySQL 8.0.46 stocke le catalogue. Docker isole le serveur et PowerShell 7 permet de piloter le conteneur et le client MySQL. Git et GitHub conservent les versions et les demandes de fusion.
+Une catégorie peut contenir plusieurs cours. Par exemple, HTML et CSS sont dans la catégorie Development. Chaque cours appartient à une seule catégorie.
 
-## Ordre d’exécution
+[Voir mon diagramme sur dbdiagram.io](https://dbdiagram.io/d/SkillNest-6b201732772b821381183b1d)
 
-Dans une seule session MySQL, lancer les scripts dans cet ordre.
+### categories
 
-| Étape | Script | Rôle |
-| --- | --- | --- |
-| 1 | [schema.sql](schema.sql) | Recréer la base, sélectionner skillnest et définir les contraintes. |
-| 2 | [seed.sql](seed.sql) | Insérer les catégories avant les cours qui les référencent. |
-| 3 | [crud.sql](crud.sql) | Ajouter et publier Soft Skills, enregistrer une inscription, appliquer la remise et retirer HTML. |
-| 4 | [queries.sql](queries.sql) | Consulter le catalogue, filtrer les cours et trier les résultats. |
-| 5 | [statiscts.sql](statiscts.sql) | Calculer les tarifs, les inscriptions et les publications par formateur. |
+Chaque catégorie a un identifiant automatique `id` (INT) et un nom unique `name` (VARCHAR(100)). Le champ `description` (TEXT) est facultatif. La date de création `created_at` (DATE) prend la date du jour par défaut.
 
-## Démonstration dans PowerShell
+### courses
 
-Environnement testé avec Docker et MySQL 8.0.46. Depuis la racine du dépôt, choisir un nom de conteneur libre. Si `skillnest-db` existe déjà, utiliser un autre nom pour protéger ses données.
+- Chaque cours a un identifiant automatique `id` (INT). Le champ `category_id` (INT) le relie à sa catégorie.
+- Le titre `title` (VARCHAR(150)), le résumé `description` (VARCHAR(255)) et le formateur `instructor` (VARCHAR(100)) sont obligatoires.
+- Le niveau `level` et la langue `language` sont de type ENUM. Le français est la langue par défaut.
+- La durée `duration` (DECIMAL(5,2)) est en heures et le prix `price` (DECIMAL(10,2)) en DH. Un cours gratuit coûte 0 DH.
+- Le champ `note` (DECIMAL(2,1)) accepte une note de 0 à 5 ou une valeur vide. Le nombre d’inscrits `enrolled` (INT) commence à 0.
+- Le champ `status` (ENUM) indique si le cours est en brouillon ou publié. La date de publication `publication_date` (DATE) est facultative.
+
+## Lancer le projet
+
+### 1. Démarrer MySQL avec Docker
+
+Une fois Docker lancé, ouvre PowerShell 7 dans le dossier du projet. Choisis un mot de passe pour MySQL. Si le nom skillnest-db est déjà utilisé, change la valeur de $db.
 
 ```powershell
 $db = "skillnest-db"
@@ -32,7 +37,9 @@ Remove-Item Env:MYSQL_ROOT_PASSWORD
 docker logs $db
 ```
 
-Attendre le démarrage définitif de MySQL puis copier les scripts et ouvrir le client.
+### 2. Copier les scripts et se connecter
+
+Attends que MySQL ait fini de démarrer. Lance ces commandes puis saisis ton mot de passe.
 
 ```powershell
 foreach ($file in 'schema.sql','seed.sql','crud.sql','queries.sql','statiscts.sql') {
@@ -40,6 +47,8 @@ foreach ($file in 'schema.sql','seed.sql','crud.sql','queries.sql','statiscts.sq
 }
 docker exec -it $db mysql --default-character-set=utf8mb4 -uroot -p
 ```
+
+### 3. Exécuter les scripts dans cet ordre dans MySQL
 
 **Attention** — le premier script supprime et recrée la base skillnest. Exécuter la séquence sur une instance de démonstration uniquement.
 
@@ -62,91 +71,12 @@ SOURCE /tmp/queries.sql
 SOURCE /tmp/statiscts.sql
 ```
 
-Pour vérifier les lignes avant chaque modification, exécuter les instructions de crud.sql une par une à la place de sa commande SOURCE. Répéter la promotion appliquerait une seconde remise. Les trois tests d’erreur commentés se lancent séparément.
-
-## Modèle relationnel
-
-Une catégorie peut accueillir zéro à plusieurs cours. Chaque cours référence exactement une catégorie. MySQL bloque la suppression d’une catégorie occupée et répercute les changements de son identifiant.
-
-[Voir le diagramme SkillNest sur dbdiagram.io](https://dbdiagram.io/d/SkillNest-6b201732772b821381183b1d)
-
-[Modèle DBML à importer dans dbdiagram.io](docs/skillnest.dbml)
-
-```mermaid
-erDiagram
-    categories ||--o{ courses : regroupe
-    categories {
-        INT id PK
-        VARCHAR(100) name UK
-        TEXT description
-        DATE created_at
-    }
-    courses {
-        INT id PK
-        VARCHAR(150) title
-        VARCHAR(255) description
-        VARCHAR(100) instructor
-        ENUM level
-        ENUM language
-        DECIMAL(5,2) duration
-        DECIMAL(10,2) price
-        DECIMAL(2,1) note
-        INT enrolled
-        ENUM status
-        DATE publication_date
-        INT category_id FK
-    }
-```
-
-### categories
-
-| Colonne | Type SQL | Rôle et contraintes |
-| --- | --- | --- |
-| id | INT | Clé primaire auto-incrémentée |
-| name | VARCHAR(100) | Nom obligatoire et unique |
-| description | TEXT | Présentation facultative |
-| created_at | DATE | Date du jour par défaut, valeur nulle autorisée |
-
-### courses
-
-Seules les colonnes note et publication_date acceptent NULL.
-
-| Colonne | Type SQL | Rôle et contraintes |
-| --- | --- | --- |
-| id | INT | Clé primaire auto-incrémentée |
-| title | VARCHAR(150) | Titre du cours |
-| description | VARCHAR(255) | Résumé |
-| instructor | VARCHAR(100) | Nom du formateur |
-| level | ENUM | debutant, intermediaire ou avance |
-| language | ENUM | fr par défaut, ar ou en |
-| duration | DECIMAL(5,2) | Durée en heures strictement positive |
-| price | DECIMAL(10,2) | Prix en DH positif ou nul, 0 par défaut |
-| note | DECIMAL(2,1) | Évaluation de 0 à 5 |
-| enrolled | INT | Nombre d’inscrits positif ou nul, 0 par défaut |
-| status | ENUM | brouillon par défaut ou publie |
-| publication_date | DATE | Date de publication |
-| category_id | INT | Clé étrangère vers categories.id, ON DELETE RESTRICT et ON UPDATE CASCADE |
-
-## Résultats après modification
-
-Soft Skills est publié et reçoit une inscription. La remise de 20 % sur la catégorie Development ramène JavaScript à 240 DH. Le cours HTML est supprimé.
-
-Sur une base neuve, il reste 25 cours, dont 21 publiés et 4 gratuits. Une inscription à 99 DH donne un chiffre d’affaires théorique de 99 DH. Les notes fictives permettent de tester le classement des cinq meilleurs cours. Les cours sans note restent visibles avec IS NULL.
+Lance `crud.sql` une seule fois pour éviter de répéter la remise. Par exemple, le prix du cours JavaScript passe de 300 à 240 DH après la réduction de 20 %.
 
 ## Captures du terminal
 
-### Tables et structure de categories
+- [Liste des tables et structure de categories](docs/structure.png)
+- [Structure de courses](docs/courses.png)
+- [Statistiques](docs/statistiques.png)
 
-![SHOW TABLES et DESCRIBE categories](docs/structure.png)
-
-### Structure de courses
-
-![DESCRIBE courses avec les clés et les valeurs par défaut](docs/courses.png)
-
-### Catalogue après exécution de crud.sql
-
-![Effectifs et formateurs ayant publié au moins trois cours](docs/statistiques.png)
-
-## Suivi du projet
-
-[Historique des commits](https://github.com/nadiyaelhani-lab/skillnest/commits/main/) · [Demandes de fusion documentées](https://github.com/nadiyaelhani-lab/skillnest/pulls?q=is%3Apr)
+nadiya_lab
