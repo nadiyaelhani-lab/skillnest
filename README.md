@@ -68,6 +68,8 @@ Pour vérifier les lignes avant chaque modification, exécuter les instructions 
 
 Une catégorie peut accueillir zéro à plusieurs cours. Chaque cours référence exactement une catégorie. MySQL bloque la suppression d’une catégorie occupée et répercute les changements de son identifiant.
 
+[Voir le diagramme SkillNest sur dbdiagram.io](https://dbdiagram.io/d/SkillNest-6b201732772b821381183b1d)
+
 [Modèle DBML à importer dans dbdiagram.io](docs/skillnest.dbml)
 
 ```mermaid
